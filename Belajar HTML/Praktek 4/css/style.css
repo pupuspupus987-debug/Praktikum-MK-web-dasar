@@ -3,14 +3,10 @@
 header {
     color: aliceblue;
    background-color:rgb(56, 100, 118) ; 
-   padding: -50px;
-   top: 200px;
-   bottom: 30px;
-   margin: 20px;
+   padding: 20px;
+   margin: 0;
    border: 2px solid;
-   margin-top: 200px;
-   margin-bottom: auto;
-   border: 20px;
+   border: 2px solid #000;
    font-family: Arial, sans-serif;
    font-size: medium;
     grid-template-columns: 1fr;
@@ -29,12 +25,13 @@ body {
     display: grid;
     grid-template-columns: 250px 1fr;
     gap: 20px;
+    margin: 20px;
 }
 
 main {
     grid-area: content;
     display: flex;
-    flex-wrap: wrap;
+    flex-wrap: column;
     gap: 20px;
 }
 
@@ -42,27 +39,36 @@ main {
     grid-area: sidebar;
 }
 
-.tentang-saya {
-    grid-area: content;
+.tentang-keahlian {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.tentang-saya, .keahlian {
     flex: 1;
     min-width: 250px;
 
 }
-.keahlian {
-    grid-area: content;
-    flex: 1;
-    min-width: 250px;
+
+.karya {
+    width: 100%;
 }
 
-.img {
-    width: 50%;
-
+.container-karya {
+    display: flex;
+    gap: 15px;
+    flex-wrap: wrap;
 }
 
-.img2 {
-    width: 50%;
+.karya-img, .karya-img2 {
+    width: 48%;
+    height: auto;
+    border-radius: 8px;
 }
 
 footer {
     grid-area: footer;
+    grid-column: 1 / -1;
+    padding: 20px 0;
 }
