@@ -1,0 +1,2414 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Certificate Generator</title>
+
+<!-- Font web (Google Fonts). Library JavaScript tetap dari cdnjs dengan versi tetap. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&amp;family=Dancing+Script:wght@400;700&amp;family=Great+Vibes&amp;family=Montserrat:ital,wght@0,400;0,700;1,400&amp;family=Playfair+Display:ital,wght@0,400;0,700;1,400&amp;display=swap" rel="stylesheet">
+
+<style>
+  /* =========================================================
+     Variabel tema terang / gelap
+     ========================================================= */
+  :root {
+    --bg: #f3f5fb;
+    --surface: #ffffff;
+    --surface-2: #f7f9fc;
+    --text: #0f172a;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --primary: #4f46e5;
+    --primary-soft: #eef2ff;
+    --accent: #0ea5e9;
+    --shadow: 0 10px 30px rgba(15, 23, 42, .08);
+    --radius: 16px;
+  }
+
+  [data-theme="dark"] {
+    --bg: #0b1120;
+    --surface: #111827;
+    --surface-2: #0f172a;
+    --text: #e5e7eb;
+    --muted: #94a3b8;
+    --border: #1f2937;
+    --primary: #818cf8;
+    --primary-soft: #1e1b4b;
+    --accent: #38bdf8;
+    --shadow: 0 10px 30px rgba(0, 0, 0, .35);
+  }
+
+  /* =========================================================
+     Dasar
+     ========================================================= */
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+
+  html, body { margin: 0; padding: 0; }
+
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    min-height: 100vh;
+    transition: background .2s ease, color .2s ease;
+  }
+
+  /* Dekorasi latar lembut */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      radial-gradient(1000px 520px at 88% -10%, rgba(79, 70, 229, .13), transparent 60%),
+      radial-gradient(820px 420px at -10% 8%, rgba(14, 165, 233, .11), transparent 60%);
+  }
+
+  h1, h2, h3, p { margin-top: 0; }
+  h1, h2 { letter-spacing: -.01em; }
+
+  code {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    padding: 1px 5px;
+    border-radius: 5px;
+    font-size: .92em;
+  }
+
+  :focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+  /* =========================================================
+     Header
+     ========================================================= */
+  .topbar {
+    max-width: 1500px;
+    margin: 0 auto;
+    padding: 22px 24px 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .brand { display: flex; align-items: center; gap: 14px; min-width: 0; }
+
+  .brand-icon {
+    width: 46px;
+    height: 46px;
+    border-radius: 14px;
+    display: grid;
+    place-items: center;
+    background: linear-gradient(135deg, var(--primary), var(--accent));
+    color: #fff;
+    font-size: 22px;
+    flex: none;
+    box-shadow: var(--shadow);
+  }
+
+  .brand h1 { font-size: clamp(18px, 2.2vw, 26px); margin: 0; }
+  .brand p { margin: 0; color: var(--muted); font-size: 13px; }
+
+  /* =========================================================
+     Layout 2 kolom
+     ========================================================= */
+  .layout {
+    max-width: 1500px;
+    margin: 0 auto;
+    padding: 12px 24px 60px;
+    display: grid;
+    grid-template-columns: minmax(360px, 440px) minmax(0, 1fr);
+    gap: 20px;
+    align-items: start;
+  }
+
+  .settings { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+    box-shadow: var(--shadow);
+    min-width: 0;
+  }
+
+  .card h2 {
+    font-size: 15px;
+    margin: 0 0 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .step-num {
+    width: 24px;
+    height: 24px;
+    border-radius: 8px;
+    background: var(--primary-soft);
+    color: var(--primary);
+    display: inline-grid;
+    place-items: center;
+    font-size: 12px;
+    font-weight: 700;
+    flex: none;
+  }
+
+  /* Panduan langkah */
+  .steps ol {
+    margin: 0;
+    padding-left: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .steps b { color: var(--text); }
+
+  /* =========================================================
+     Form & kontrol
+     ========================================================= */
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 12.5px;
+    color: var(--muted);
+    min-width: 0;
+  }
+  .field > span { font-weight: 600; }
+
+  input[type="text"],
+  input[type="number"],
+  input[type="date"],
+  select,
+  textarea {
+    width: 100%;
+    background: var(--surface-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 9px 11px;
+    font: inherit;
+    font-size: 13px;
+    outline: none;
+    transition: border-color .15s ease, box-shadow .15s ease;
+  }
+
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(79, 70, 229, .16);
+  }
+
+  textarea {
+    resize: vertical;
+    min-height: 112px;
+    font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+    font-size: 12.5px;
+    line-height: 1.6;
+  }
+
+  input[type="color"] {
+    width: 100%;
+    height: 40px;
+    padding: 4px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    cursor: pointer;
+  }
+
+  input[type="range"] { width: 100%; accent-color: var(--primary); }
+  input[type="checkbox"], input[type="radio"] { accent-color: var(--primary); }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .form-grid .span-2 { grid-column: 1 / -1; }
+
+  .range-row {
+    display: grid;
+    grid-template-columns: 1fr 74px;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .label-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+
+  output {
+    font-size: 11.5px;
+    color: var(--primary);
+    font-weight: 700;
+    background: var(--primary-soft);
+    padding: 1px 7px;
+    border-radius: 999px;
+  }
+
+  /* Tombol */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    padding: 9px 14px;
+    font: inherit;
+    font-weight: 600;
+    font-size: 13px;
+    cursor: pointer;
+    transition: transform .06s ease, background .15s ease, border-color .15s ease, opacity .15s ease;
+    text-decoration: none;
+  }
+  .btn:active { transform: translateY(1px); }
+  .btn.primary {
+    background: linear-gradient(135deg, var(--primary), var(--accent));
+    color: #fff;
+    box-shadow: 0 8px 20px rgba(79, 70, 229, .25);
+  }
+  .btn.secondary { background: var(--primary-soft); color: var(--primary); }
+  .btn.ghost { background: var(--surface-2); color: var(--text); border-color: var(--border); }
+  .btn.ghost:hover { border-color: var(--primary); color: var(--primary); }
+  .btn.sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+
+  .btn-row { display: flex; gap: 8px; align-items: center; }
+  .btn-row.wrap { flex-wrap: wrap; }
+
+  /* Dropzone template */
+  .dropzone {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 4px;
+    padding: 22px 16px;
+    border: 1.5px dashed var(--border);
+    border-radius: 12px;
+    cursor: pointer;
+    background: var(--surface-2);
+    transition: border-color .15s ease, background .15s ease;
+  }
+  .dropzone:hover, .dropzone.over { border-color: var(--primary); background: var(--primary-soft); }
+  .drop-icon { font-size: 26px; }
+  .drop-title { font-weight: 600; font-size: 13.5px; }
+  .drop-sub { font-size: 11.5px; color: var(--muted); }
+  .file-meta { margin: 10px 0 0; font-size: 12px; color: var(--muted); word-break: break-all; }
+
+  /* Segmented control */
+  .segmented {
+    display: flex;
+    gap: 4px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 4px;
+    margin-bottom: 12px;
+  }
+  .segmented label { flex: 1; min-width: 0; }
+  .segmented input { position: absolute; opacity: 0; pointer-events: none; }
+  .segmented span {
+    display: block;
+    text-align: center;
+    padding: 7px 8px;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    cursor: pointer;
+    transition: background .15s ease, color .15s ease;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .segmented input:checked + span {
+    background: var(--surface);
+    color: var(--primary);
+    box-shadow: 0 1px 4px rgba(15, 23, 42, .12);
+  }
+
+  /* Tab elemen */
+  .tabs {
+    display: flex;
+    gap: 4px;
+    background: var(--surface-2);
+    padding: 4px;
+    border-radius: 10px;
+    margin-bottom: 14px;
+    border: 1px solid var(--border);
+  }
+  .tab {
+    flex: 1;
+    border: 0;
+    background: transparent;
+    padding: 8px;
+    border-radius: 7px;
+    font: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--muted);
+    cursor: pointer;
+  }
+  .tab.active {
+    background: var(--surface);
+    color: var(--primary);
+    box-shadow: 0 1px 4px rgba(15, 23, 42, .12);
+  }
+
+  /* Toggle B / I */
+  .toggle input { position: absolute; opacity: 0; pointer-events: none; }
+  .toggle span {
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 36px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    cursor: pointer;
+    font-size: 15px;
+    transition: .15s;
+  }
+  .toggle input:checked + span {
+    background: var(--primary-soft);
+    border-color: var(--primary);
+    color: var(--primary);
+  }
+
+  .checkbox-line {
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    font-size: 12.5px;
+    color: var(--text);
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .checkbox-line input { width: 16px; height: 16px; flex: none; }
+
+  .divider { height: 1px; background: var(--border); margin: 16px 0; }
+
+  .help { color: var(--muted); font-size: 12px; margin: 8px 0 0; }
+  .help.small { font-size: 11.5px; }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: var(--primary-soft);
+    color: var(--primary);
+    font-size: 11.5px;
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 260px;
+  }
+
+  .example { margin: 10px 0 0; font-size: 12px; color: var(--muted); }
+  .example code { color: var(--primary); font-weight: 700; }
+
+  /* =========================================================
+     Pratinjau
+     ========================================================= */
+  .preview-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 16px;
+    position: sticky;
+    top: 16px;
+    max-height: calc(100vh - 32px);
+    overflow: auto;
+    min-width: 0;
+  }
+
+  .preview-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .nav { display: flex; align-items: center; gap: 6px; }
+  #certIndex { font-size: 12.5px; font-weight: 700; color: var(--muted); min-width: 64px; text-align: center; }
+
+  .preview-empty {
+    min-height: 320px;
+    display: grid;
+    place-items: center;
+    text-align: center;
+    color: var(--muted);
+    border: 1.5px dashed var(--border);
+    border-radius: 12px;
+    padding: 30px;
+    font-size: 13px;
+    background: var(--surface-2);
+  }
+
+  .canvas-stack {
+    position: relative;
+    width: 100%;
+    border-radius: 12px;
+    overflow: hidden;
+    background: #fff;
+    box-shadow: 0 4px 18px rgba(15, 23, 42, .10);
+    line-height: 0;
+  }
+  .canvas-stack canvas { display: block; width: 100%; height: auto; }
+  #overlayCanvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    touch-action: none;
+    cursor: default;
+  }
+
+  .hint { margin: 12px 0 0; font-size: 11.5px; color: var(--muted); text-align: center; }
+
+  /* Progress */
+  .progress-wrap { margin-top: 12px; }
+  .progress {
+    height: 8px;
+    background: var(--surface-2);
+    border-radius: 999px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+  .progress-bar {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--primary), var(--accent));
+    transition: width .15s ease;
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 22px;
+    transform: translate(-50%, 20px);
+    background: var(--text);
+    color: var(--surface);
+    padding: 11px 18px;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 600;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .2s ease, transform .2s ease;
+    z-index: 100;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, .25);
+    max-width: calc(100vw - 32px);
+    text-align: center;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+  .toast.error { background: #dc2626; color: #fff; }
+  .toast.success { background: #059669; color: #fff; }
+
+  /* =========================================================
+     Responsif: 1 kolom di layar kecil
+     ========================================================= */
+  @media (max-width: 980px) {
+    .layout { grid-template-columns: 1fr; padding: 12px 14px 40px; }
+    .topbar { padding: 18px 14px 4px; }
+    .preview-card { position: static; max-height: none; }
+  }
+
+  @media (max-width: 420px) {
+    .grid-2, .form-grid { grid-template-columns: 1fr; }
+    .form-grid .span-2 { grid-column: auto; }
+    .card { padding: 15px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-icon" aria-hidden="true">🏅</div>
+    <div>
+      <h1>Certificate Generator</h1>
+      <p>Buat sertifikat massal langsung di browser</p>
+    </div>
+  </div>
+  <button id="themeToggle" class="btn ghost" type="button">🌙 Gelap</button>
+</header>
+
+<main class="layout">
+
+  <!-- ================= KOLOM PENGATURAN ================= -->
+  <div class="settings">
+
+    <!-- Panduan -->
+    <section class="card steps">
+      <h2>Panduan cepat</h2>
+      <ol>
+        <li><b>Unggah template</b> sertifikat (PNG/JPG).</li>
+        <li><b>Isi nama</b> penerima, satu nama per baris, atau unggah CSV.</li>
+        <li><b>Atur teks &amp; posisi</b>, lalu unduh satu atau semua sertifikat.</li>
+      </ol>
+    </section>
+
+    <!-- 1. Template -->
+    <section class="card">
+      <h2><span class="step-num">1</span> Template sertifikat</h2>
+      <label id="templateDrop" class="dropzone" for="templateInput">
+        <input id="templateInput" type="file" accept="image/png,image/jpeg" hidden>
+        <span class="drop-icon" aria-hidden="true">🖼️</span>
+        <span class="drop-title">Klik atau letakkan gambar di sini</span>
+        <span class="drop-sub">PNG atau JPG · resolusi asli dipakai untuk ekspor</span>
+      </label>
+      <p id="templateName" class="file-meta" hidden></p>
+    </section>
+
+    <!-- 2. Data penerima -->
+    <section class="card">
+      <h2><span class="step-num">2</span> Data penerima</h2>
+      <textarea id="namesInput" rows="6" placeholder="Siti Rahma&#10;Andi Pratama&#10;Dewi Lestari" aria-label="Daftar nama penerima"></textarea>
+      <div class="btn-row wrap" style="margin-top:10px">
+        <label class="btn ghost sm" for="csvInput">Unggah CSV/TXT</label>
+        <input id="csvInput" type="file" accept=".csv,.txt,text/csv,text/plain" hidden>
+        <span id="nameCount" class="badge">0 nama terbaca</span>
+      </div>
+      <p class="help small">CSV: <code>nama,tanggal,nomor,lokasi</code> · kolom tanggal, nomor &amp; lokasi boleh kosong. TXT: satu nama per baris.</p>
+    </section>
+
+    <!-- 3. Nomor -->
+    <section class="card">
+      <h2><span class="step-num">3</span> Nomor sertifikat</h2>
+      <label class="field checkbox-line" style="margin-bottom:12px"><input type="checkbox" id="useNumber" checked> Gunakan nomor sertifikat</label>
+      <div id="numberBody">
+      <div class="segmented">
+        <label><input type="radio" name="numberMode" id="numberModeAuto" value="auto" checked><span>Otomatis</span></label>
+        <label><input type="radio" name="numberMode" id="numberModeManual" value="manual"><span>Manual (CSV)</span></label>
+      </div>
+
+      <div id="numberAutoBox">
+        <label class="field">
+          <span>Pola nomor</span>
+          <input id="numberPattern" type="text" value="{no}/SERT/XII/2026" spellcheck="false">
+        </label>
+        <div class="grid-2" style="margin-top:10px">
+          <label class="field"><span>Angka awal</span><input id="numberStart" type="number" min="0" value="1"></label>
+          <label class="field"><span>Jumlah digit</span><input id="numberDigits" type="number" min="1" max="10" value="3"></label>
+          <label class="field"><span>Awalan</span><input id="numberPrefix" type="text" placeholder="mis. No. "></label>
+          <label class="field"><span>Akhiran</span><input id="numberSuffix" type="text" placeholder="mis. /2026"></label>
+        </div>
+        <p class="example">Contoh: <code id="numberExample">001/SERT/XII/2026</code></p>
+        <p class="help small">Gunakan <code>{no}</code> pada pola untuk nomor urut otomatis.</p>
+      </div>
+
+      <p id="numberManualBox" class="help small" hidden>Nomor diambil dari kolom ke-3 CSV. Jika kosong, pengaturan otomatis dipakai.</p>
+      </div>
+    </section>
+
+    <!-- 4. Tanggal -->
+    <section class="card">
+      <h2><span class="step-num">4</span> Tanggal &amp; lokasi</h2>
+      <label class="field checkbox-line" style="margin-bottom:12px"><input type="checkbox" id="useDate" checked> Gunakan tanggal</label>
+      <div id="dateBody">
+      <label class="field">
+        <span>Tanggal</span>
+        <input id="dateInput" type="date">
+      </label>
+      <label class="field" style="margin-top:10px">
+        <span>Format tanggal</span>
+        <select id="dateFormat">
+          <option value="long">11 Desember 2026</option>
+          <option value="numeric">11/12/2026</option>
+          <option value="city">[Lokasi], 11 Desember 2026</option>
+        </select>
+      </label>
+
+      <div id="locBox" hidden style="margin-top:12px">
+        <label class="field"><span>Provinsi</span>
+          <select id="locProv"></select>
+        </label>
+        <label class="field" style="margin-top:10px"><span>Cari kabupaten/kota</span>
+          <input id="locSearch" type="search" placeholder="Ketik untuk mencari, mis. Sleman" autocomplete="off">
+        </label>
+        <label class="field" style="margin-top:10px" id="locCityWrap"><span>Kabupaten/Kota</span>
+          <select id="locCity"></select>
+        </label>
+        <label class="field" style="margin-top:10px" id="locManualWrap" hidden><span>Lokasi (ketik manual)</span>
+          <input id="locManualText" type="text" placeholder="mis. Kecamatan Diwek / Kuala Lumpur" autocomplete="off">
+        </label>
+        <label class="field checkbox-line" style="margin-top:10px"><input type="checkbox" id="locManual"> Ketik lokasi manual (tidak ada di daftar)</label>
+        <label class="field" style="margin-top:10px" id="locPrefixWrap"><span>Awalan</span>
+          <select id="locPrefix">
+            <option value="1">Dengan awalan (Kabupaten Bandung / Kota Bandung)</option>
+            <option value="0">Tanpa awalan (Bandung)</option>
+          </select>
+        </label>
+        <p class="example">Hasil: <code id="locPreview">—</code></p>
+        <p class="help small">Di CSV, isi kolom ke-4 (<code>lokasi</code>) untuk lokasi berbeda per baris. Jika kosong, pilihan di atas dipakai.</p>
+      </div>
+
+      <div class="segmented" style="margin-top:12px;margin-bottom:0">
+        <label><input type="radio" name="dateMode" id="dateModeSame" value="same" checked><span>Sama untuk semua</span></label>
+        <label><input type="radio" name="dateMode" id="dateModeCsv" value="csv"><span>Per baris (CSV)</span></label>
+      </div>
+      </div>
+    </section>
+
+    <!-- 5. Teks & posisi -->
+    <section class="card">
+      <h2><span class="step-num">5</span> Teks &amp; posisi</h2>
+      <p class="help" style="margin:0 0 12px">Klik teks di pratinjau lalu geser untuk memindahkan. Garis bantu tengah muncul saat digeser.</p>
+
+      <div class="tabs" id="elementTabs" role="tablist">
+        <button class="tab active" type="button" data-el="name">Nama</button>
+        <button class="tab" type="button" data-el="number">Nomor</button>
+        <button class="tab" type="button" data-el="date">Tanggal</button>
+      </div>
+
+      <div class="form-grid">
+        <label class="field">
+          <span>Font</span>
+          <select id="fontSelect"></select>
+        </label>
+        <label class="field">
+          <span>Perataan</span>
+          <select id="alignSelect">
+            <option value="center">Tengah</option>
+            <option value="left">Kiri</option>
+            <option value="right">Kanan</option>
+          </select>
+        </label>
+
+        <div class="field span-2">
+          <span class="label-row">Ukuran font <output id="fontSizeOut">72</output></span>
+          <div class="range-row">
+            <input type="range" id="fontSizeRange" min="8" max="400" step="1" value="72" aria-label="Ukuran font">
+            <input type="number" id="fontSize" min="8" max="400" step="1" value="72" aria-label="Ukuran font angka">
+          </div>
+        </div>
+
+        <label class="field">
+          <span>Warna</span>
+          <input type="color" id="textColor" value="#0f172a">
+        </label>
+
+        <div class="field">
+          <span>Gaya</span>
+          <div class="btn-row">
+            <label class="toggle" title="Tebal"><input type="checkbox" id="boldChk"><span><b>B</b></span></label>
+            <label class="toggle" title="Miring"><input type="checkbox" id="italicChk"><span><i>I</i></span></label>
+          </div>
+        </div>
+
+        <div class="field span-2">
+          <span class="label-row">Jarak antar huruf <output id="letterOut">0 px</output></span>
+          <input type="range" id="letterRange" min="0" max="20" step="1" value="0" aria-label="Jarak antar huruf">
+        </div>
+
+        <label class="field checkbox-line span-2"><input type="checkbox" id="visibleChk" checked> Tampilkan elemen ini</label>
+        <label class="field checkbox-line span-2" id="autoShrinkRow"><input type="checkbox" id="autoShrinkChk" checked> Auto-shrink: kecilkan font otomatis jika melebihi area nama</label>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="field">
+        <span>Posisi (koordinat template)</span>
+        <div class="grid-2">
+          <label class="input-inline field"><span>X</span><input id="posX" type="number" step="1"></label>
+          <label class="input-inline field"><span>Y</span><input id="posY" type="number" step="1"></label>
+        </div>
+      </div>
+
+      <div class="btn-row wrap" style="margin-top:10px">
+        <button class="btn ghost sm" id="btnCenterH" type="button">Pusatkan Horizontal</button>
+        <button class="btn ghost sm" id="btnCenterV" type="button">Pusatkan Vertikal</button>
+        <button class="btn ghost sm" id="btnCenterAll" type="button">Pusatkan Penuh</button>
+      </div>
+
+      <div id="areaBox" class="area-box" hidden style="margin-top:14px">
+        <label class="checkbox-line"><input type="checkbox" id="areaEnabled"> Gunakan area nama (kotak batas)</label>
+        <p class="help small">Teks nama dipusatkan di dalam kotak ini. Geser kotak atau tarik sudut kanan-bawah untuk mengubah ukuran.</p>
+        <div class="grid-2" id="areaSizeRow" style="margin-top:10px">
+          <label class="field"><span>Lebar</span><input id="areaW" type="number" min="20" step="1"></label>
+          <label class="field"><span>Tinggi</span><input id="areaH" type="number" min="20" step="1"></label>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Ekspor -->
+    <section class="card">
+      <h2><span class="step-num">6</span> Ekspor</h2>
+      <label class="field">
+        <span>Format file</span>
+        <select id="exportFormat">
+          <option value="png">PNG (gambar)</option>
+          <option value="pdf">PDF (jsPDF)</option>
+        </select>
+      </label>
+      <div class="btn-row wrap" style="margin-top:12px">
+        <button class="btn primary" id="btnDownloadOne" type="button">Unduh Satu</button>
+        <button class="btn secondary" id="btnDownloadAll" type="button">Unduh Semua (ZIP)</button>
+      </div>
+      <div id="progressWrap" class="progress-wrap" hidden>
+        <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <div id="progressBar" class="progress-bar"></div>
+        </div>
+        <p id="progressText" class="help small">0%</p>
+      </div>
+      <p class="help small">Semua proses berjalan lokal di browser. Ekspor memakai resolusi template asli.</p>
+    </section>
+
+  </div>
+
+  <!-- ================= KOLOM PRATINJAU ================= -->
+  <section class="preview-card">
+    <div class="preview-toolbar">
+      <div class="nav">
+        <button id="btnPrev" class="btn ghost sm" type="button" aria-label="Sertifikat sebelumnya">‹</button>
+        <span id="certIndex">Contoh</span>
+        <button id="btnNext" class="btn ghost sm" type="button" aria-label="Sertifikat berikutnya">›</button>
+      </div>
+      <span id="previewBadge" class="badge">Pratinjau contoh</span>
+    </div>
+
+    <div id="previewEmpty" class="preview-empty">
+      Unggah template sertifikat untuk mulai melihat pratinjau.
+    </div>
+
+    <div id="canvasStack" class="canvas-stack" hidden>
+      <canvas id="previewCanvas"></canvas>
+      <canvas id="overlayCanvas"></canvas>
+    </div>
+
+    <p class="hint">Geser teks untuk memindahkan · snap otomatis ke tengah · atur presisi lewat input X/Y.</p>
+  </section>
+
+</main>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<!-- Library dari cdnjs.cloudflare.com dengan versi tetap -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<script>
+(() => {
+  'use strict';
+
+  /* =========================================================
+     KONSTANTA
+     ========================================================= */
+  const MONTHS_ID = [
+    'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+    'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+  ];
+
+  /* Data provinsi, kabupaten, kota: [provinsi, kabupaten, kota] */
+  const LOCATION_DATA = [
+    ['Aceh','Aceh Barat,Aceh Barat Daya,Aceh Besar,Aceh Jaya,Aceh Selatan,Aceh Singkil,Aceh Tamiang,Aceh Tengah,Aceh Tenggara,Aceh Timur,Aceh Utara,Bener Meriah,Bireuen,Gayo Lues,Nagan Raya,Pidie,Pidie Jaya,Simeulue','Banda Aceh,Langsa,Lhokseumawe,Sabang,Subulussalam'],
+    ['Sumatera Utara','Asahan,Batu Bara,Dairi,Deli Serdang,Humbang Hasundutan,Karo,Labuhanbatu,Labuhanbatu Selatan,Labuhanbatu Utara,Langkat,Mandailing Natal,Nias,Nias Barat,Nias Selatan,Nias Utara,Padang Lawas,Padang Lawas Utara,Pakpak Bharat,Samosir,Serdang Bedagai,Simalungun,Tapanuli Selatan,Tapanuli Tengah,Tapanuli Utara,Toba','Binjai,Gunungsitoli,Medan,Padangsidimpuan,Pematangsiantar,Sibolga,Tanjungbalai,Tebing Tinggi'],
+    ['Sumatera Barat','Agam,Dharmasraya,Kepulauan Mentawai,Lima Puluh Kota,Padang Pariaman,Pasaman,Pasaman Barat,Pesisir Selatan,Sijunjung,Solok,Solok Selatan,Tanah Datar','Bukittinggi,Padang,Padang Panjang,Pariaman,Payakumbuh,Sawahlunto,Solok'],
+    ['Riau','Bengkalis,Indragiri Hilir,Indragiri Hulu,Kampar,Kepulauan Meranti,Kuantan Singingi,Pelalawan,Rokan Hilir,Rokan Hulu,Siak','Dumai,Pekanbaru'],
+    ['Kepulauan Riau','Bintan,Karimun,Kepulauan Anambas,Lingga,Natuna','Batam,Tanjungpinang'],
+    ['Jambi','Batanghari,Bungo,Kerinci,Merangin,Muaro Jambi,Sarolangun,Tanjung Jabung Barat,Tanjung Jabung Timur,Tebo','Jambi,Sungai Penuh'],
+    ['Sumatera Selatan','Banyuasin,Empat Lawang,Lahat,Muara Enim,Musi Banyuasin,Musi Rawas,Musi Rawas Utara,Ogan Ilir,Ogan Komering Ilir,Ogan Komering Ulu,Ogan Komering Ulu Selatan,Ogan Komering Ulu Timur,Penukal Abab Lematang Ilir','Lubuklinggau,Pagar Alam,Palembang,Prabumulih'],
+    ['Kepulauan Bangka Belitung','Bangka,Bangka Barat,Bangka Selatan,Bangka Tengah,Belitung,Belitung Timur','Pangkal Pinang'],
+    ['Bengkulu','Bengkulu Selatan,Bengkulu Tengah,Bengkulu Utara,Kaur,Kepahiang,Lebong,Mukomuko,Rejang Lebong,Seluma','Bengkulu'],
+    ['Lampung','Lampung Barat,Lampung Selatan,Lampung Tengah,Lampung Timur,Lampung Utara,Mesuji,Pesawaran,Pesisir Barat,Pringsewu,Tanggamus,Tulang Bawang,Tulang Bawang Barat,Way Kanan','Bandar Lampung,Metro'],
+    ['Banten','Lebak,Pandeglang,Serang,Tangerang','Cilegon,Serang,Tangerang,Tangerang Selatan'],
+    ['DKI Jakarta','Kepulauan Seribu','Jakarta,Jakarta Barat,Jakarta Pusat,Jakarta Selatan,Jakarta Timur,Jakarta Utara'],
+    ['Jawa Barat','Bandung,Bandung Barat,Bekasi,Bogor,Ciamis,Cianjur,Cirebon,Garut,Indramayu,Karawang,Kuningan,Majalengka,Pangandaran,Purwakarta,Subang,Sukabumi,Sumedang,Tasikmalaya','Bandung,Banjar,Bekasi,Bogor,Cimahi,Cirebon,Depok,Sukabumi,Tasikmalaya'],
+    ['Jawa Tengah','Banjarnegara,Banyumas,Batang,Blora,Boyolali,Brebes,Cilacap,Demak,Grobogan,Jepara,Karanganyar,Kebumen,Kendal,Klaten,Kudus,Magelang,Pati,Pekalongan,Pemalang,Purbalingga,Purworejo,Rembang,Semarang,Sragen,Sukoharjo,Tegal,Temanggung,Wonogiri,Wonosobo','Magelang,Pekalongan,Salatiga,Semarang,Surakarta,Tegal'],
+    ['DI Yogyakarta','Bantul,Gunungkidul,Kulon Progo,Sleman','Yogyakarta'],
+    ['Jawa Timur','Bangkalan,Banyuwangi,Blitar,Bojonegoro,Bondowoso,Gresik,Jember,Jombang,Kediri,Lamongan,Lumajang,Madiun,Magetan,Malang,Mojokerto,Nganjuk,Ngawi,Pacitan,Pamekasan,Pasuruan,Ponorogo,Probolinggo,Sampang,Sidoarjo,Situbondo,Sumenep,Trenggalek,Tuban,Tulungagung','Batu,Blitar,Kediri,Madiun,Malang,Mojokerto,Pasuruan,Probolinggo,Surabaya'],
+    ['Bali','Badung,Bangli,Buleleng,Gianyar,Jembrana,Karangasem,Klungkung,Tabanan','Denpasar'],
+    ['Nusa Tenggara Barat','Bima,Dompu,Lombok Barat,Lombok Tengah,Lombok Timur,Lombok Utara,Sumbawa,Sumbawa Barat','Bima,Mataram'],
+    ['Nusa Tenggara Timur','Alor,Belu,Ende,Flores Timur,Kupang,Lembata,Malaka,Manggarai,Manggarai Barat,Manggarai Timur,Nagekeo,Ngada,Rote Ndao,Sabu Raijua,Sikka,Sumba Barat,Sumba Barat Daya,Sumba Tengah,Sumba Timur,Timor Tengah Selatan,Timor Tengah Utara','Kupang'],
+    ['Kalimantan Barat','Bengkayang,Kapuas Hulu,Kayong Utara,Ketapang,Kubu Raya,Landak,Melawi,Mempawah,Sambas,Sanggau,Sekadau,Sintang','Pontianak,Singkawang'],
+    ['Kalimantan Tengah','Barito Selatan,Barito Timur,Barito Utara,Gunung Mas,Kapuas,Katingan,Kotawaringin Barat,Kotawaringin Timur,Lamandau,Murung Raya,Pulang Pisau,Seruyan,Sukamara','Palangka Raya'],
+    ['Kalimantan Selatan','Balangan,Banjar,Barito Kuala,Hulu Sungai Selatan,Hulu Sungai Tengah,Hulu Sungai Utara,Kotabaru,Tabalong,Tanah Bumbu,Tanah Laut,Tapin','Banjarbaru,Banjarmasin'],
+    ['Kalimantan Timur','Berau,Kutai Barat,Kutai Kartanegara,Kutai Timur,Mahakam Ulu,Paser,Penajam Paser Utara','Balikpapan,Bontang,Samarinda'],
+    ['Kalimantan Utara','Bulungan,Malinau,Nunukan,Tana Tidung','Tarakan'],
+    ['Sulawesi Utara','Bolaang Mongondow,Bolaang Mongondow Selatan,Bolaang Mongondow Timur,Bolaang Mongondow Utara,Kepulauan Sangihe,Kepulauan Siau Tagulandang Biaro,Kepulauan Talaud,Minahasa,Minahasa Selatan,Minahasa Tenggara,Minahasa Utara','Bitung,Kotamobagu,Manado,Tomohon'],
+    ['Gorontalo','Boalemo,Bone Bolango,Gorontalo,Gorontalo Utara,Pohuwato','Gorontalo'],
+    ['Sulawesi Tengah','Banggai,Banggai Kepulauan,Banggai Laut,Buol,Donggala,Morowali,Morowali Utara,Parigi Moutong,Poso,Sigi,Tojo Una-Una,Tolitoli','Palu'],
+    ['Sulawesi Barat','Majene,Mamasa,Mamuju,Mamuju Tengah,Pasangkayu,Polewali Mandar',''],
+    ['Sulawesi Selatan','Bantaeng,Barru,Bone,Bulukumba,Enrekang,Gowa,Jeneponto,Kepulauan Selayar,Luwu,Luwu Timur,Luwu Utara,Maros,Pangkajene dan Kepulauan,Pinrang,Sidenreng Rappang,Sinjai,Soppeng,Takalar,Tana Toraja,Toraja Utara,Wajo','Makassar,Palopo,Parepare'],
+    ['Sulawesi Tenggara','Bombana,Buton,Buton Selatan,Buton Tengah,Buton Utara,Kolaka,Kolaka Timur,Kolaka Utara,Konawe,Konawe Kepulauan,Konawe Selatan,Konawe Utara,Muna,Muna Barat,Wakatobi','Baubau,Kendari'],
+    ['Maluku','Buru,Buru Selatan,Kepulauan Aru,Kepulauan Tanimbar,Maluku Barat Daya,Maluku Tengah,Maluku Tenggara,Seram Bagian Barat,Seram Bagian Timur','Ambon,Tual'],
+    ['Maluku Utara','Halmahera Barat,Halmahera Selatan,Halmahera Tengah,Halmahera Timur,Halmahera Utara,Kepulauan Sula,Pulau Morotai,Pulau Taliabu','Ternate,Tidore Kepulauan'],
+    ['Papua','Biak Numfor,Jayapura,Keerom,Kepulauan Yapen,Mamberamo Raya,Sarmi,Supiori,Waropen','Jayapura'],
+    ['Papua Barat','Fakfak,Kaimana,Manokwari,Manokwari Selatan,Pegunungan Arfak,Teluk Bintuni,Teluk Wondama',''],
+    ['Papua Barat Daya','Maybrat,Raja Ampat,Sorong,Sorong Selatan,Tambrauw','Sorong'],
+    ['Papua Selatan','Asmat,Boven Digoel,Mappi,Merauke',''],
+    ['Papua Tengah','Deiyai,Dogiyai,Intan Jaya,Mimika,Nabire,Paniai,Puncak,Puncak Jaya',''],
+    ['Papua Pegunungan','Jayawijaya,Lanny Jaya,Mamberamo Tengah,Nduga,Pegunungan Bintang,Tolikara,Yahukimo,Yalimo','']
+  ];
+
+  const FONT_STACKS = {
+    'Times New Roman': '"Times New Roman", Times, serif',
+    'Arial': 'Arial, Helvetica, sans-serif',
+    'Georgia': 'Georgia, "Times New Roman", serif',
+    'Verdana': 'Verdana, Geneva, sans-serif',
+    'Courier New': '"Courier New", Courier, monospace',
+    'Great Vibes': '"Great Vibes", cursive',
+    'Playfair Display': '"Playfair Display", Georgia, serif',
+    'Montserrat': 'Montserrat, Arial, sans-serif',
+    'Dancing Script': '"Dancing Script", cursive',
+    'Cinzel': 'Cinzel, "Times New Roman", serif'
+  };
+
+  /* =========================================================
+     UTILITAS
+     ========================================================= */
+  const $ = (id) => document.getElementById(id);
+  const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+
+  function pad(value, length = 2) {
+    return String(value).padStart(length, '0');
+  }
+
+  function todayISO() {
+    const d = new Date();
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  }
+
+  function nextFrame() {
+    return new Promise((resolve) => requestAnimationFrame(() => resolve()));
+  }
+
+  function downloadBlob(blob, filename) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+  }
+
+  /* Nama file aman: hapus karakter yang tidak boleh dipakai sistem operasi. */
+  function safeName(name) {
+    const cleaned = String(name || '')
+      .normalize('NFKD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/[\\/:*?"<>|]/g, '')
+      .replace(/\s+/g, '_')
+      .replace(/_+/g, '_')
+      .replace(/^_|_$/g, '')
+      .slice(0, 80);
+    return cleaned || 'Penerima';
+  }
+
+  function makeElement(overrides = {}) {
+    return Object.assign({
+      x: 0,
+      y: 0,
+      align: 'center',
+      font: 'Montserrat',
+      size: 48,
+      color: '#111827',
+      bold: false,
+      italic: false,
+      letterSpacing: 0,
+      visible: true,
+      autoShrink: true,
+      area: { enabled: false, x: 0, y: 0, w: 0, h: 0 }
+    }, overrides);
+  }
+
+  /* =========================================================
+     STATE
+     Semua posisi disimpan dalam koordinat gambar asli (piksel),
+     bukan koordinat layar.
+     ========================================================= */
+  const state = {
+    img: null,
+    templateFile: '',
+    rows: [],          // [{ name, date, number }]
+    index: 0,
+    numberMode: 'auto',
+    numberPattern: '{no}/SERT/XII/2026',
+    numberStart: 1,
+    numberDigits: 3,
+    numberPrefix: '',
+    numberSuffix: '',
+    date: todayISO(),
+    dateFormat: 'long',
+    dateMode: 'same',
+    location: { prov: '', value: '', manual: false, manualText: '', prefix: true },
+    exportFormat: 'png',
+    active: 'name',
+    elements: {
+      name: makeElement({ font: 'Great Vibes', size: 72, color: '#0f172a' }),
+      number: makeElement({ font: 'Montserrat', size: 24, color: '#334155' }),
+      date: makeElement({ font: 'Montserrat', size: 26, color: '#334155' })
+    },
+    drag: null,
+    guides: { v: false, h: false }
+  };
+
+  /* =========================================================
+     REFERENSI DOM
+     ========================================================= */
+  const dom = {
+    themeToggle: $('themeToggle'),
+
+    templateInput: $('templateInput'),
+    templateDrop: $('templateDrop'),
+    templateName: $('templateName'),
+
+    namesInput: $('namesInput'),
+    csvInput: $('csvInput'),
+    nameCount: $('nameCount'),
+
+    numberModeAuto: $('numberModeAuto'),
+    numberModeManual: $('numberModeManual'),
+    numberAutoBox: $('numberAutoBox'),
+    numberManualBox: $('numberManualBox'),
+    numberPattern: $('numberPattern'),
+    numberStart: $('numberStart'),
+    numberDigits: $('numberDigits'),
+    numberPrefix: $('numberPrefix'),
+    numberSuffix: $('numberSuffix'),
+    numberExample: $('numberExample'),
+
+    dateInput: $('dateInput'),
+    dateFormat: $('dateFormat'),
+    dateModeSame: $('dateModeSame'),
+    dateModeCsv: $('dateModeCsv'),
+
+    elementTabs: $('elementTabs'),
+    fontSelect: $('fontSelect'),
+    alignSelect: $('alignSelect'),
+    fontSizeOut: $('fontSizeOut'),
+    fontSizeRange: $('fontSizeRange'),
+    fontSize: $('fontSize'),
+    textColor: $('textColor'),
+    boldChk: $('boldChk'),
+    italicChk: $('italicChk'),
+    letterOut: $('letterOut'),
+    letterRange: $('letterRange'),
+    visibleChk: $('visibleChk'),
+    autoShrinkRow: $('autoShrinkRow'),
+    autoShrinkChk: $('autoShrinkChk'),
+    posX: $('posX'),
+    posY: $('posY'),
+    btnCenterH: $('btnCenterH'),
+    btnCenterV: $('btnCenterV'),
+    btnCenterAll: $('btnCenterAll'),
+    areaBox: $('areaBox'),
+    areaEnabled: $('areaEnabled'),
+    areaSizeRow: $('areaSizeRow'),
+    areaW: $('areaW'),
+    areaH: $('areaH'),
+
+    exportFormat: $('exportFormat'),
+    btnDownloadOne: $('btnDownloadOne'),
+    btnDownloadAll: $('btnDownloadAll'),
+    progressWrap: $('progressWrap'),
+    progressBar: $('progressBar'),
+    progressText: $('progressText'),
+
+    btnPrev: $('btnPrev'),
+    btnNext: $('btnNext'),
+    certIndex: $('certIndex'),
+    previewBadge: $('previewBadge'),
+    previewEmpty: $('previewEmpty'),
+    canvasStack: $('canvasStack'),
+    previewCanvas: $('previewCanvas'),
+    overlayCanvas: $('overlayCanvas'),
+
+    toast: $('toast')
+  };
+
+  /* =========================================================
+     FONT
+     ========================================================= */
+  function fontStack(family) {
+    return FONT_STACKS[family] || family;
+  }
+
+  function setCanvasFont(ctx, element, size) {
+    const style = element.italic ? 'italic ' : '';
+    const weight = element.bold ? '700' : '400';
+    ctx.font = `${style}${weight} ${size}px ${fontStack(element.font)}`;
+  }
+
+  const loadedFonts = new Set();
+
+  /* Tunggu font selesai dimuat sebelum menggambar di canvas. */
+  async function ensureFonts() {
+    if (!document.fonts) return;
+    const jobs = [];
+    for (const element of Object.values(state.elements)) {
+      const weight = element.bold ? 700 : 400;
+      const style = element.italic ? 'italic' : 'normal';
+      const key = `${element.font}|${weight}|${style}`;
+      if (loadedFonts.has(key)) continue;
+      const job = document.fonts
+        .load(`${style} ${weight} 40px "${element.font}"`)
+        .then(() => loadedFonts.add(key), () => loadedFonts.add(key));
+      jobs.push(job);
+    }
+    if (jobs.length) await Promise.all(jobs);
+  }
+
+  /* =========================================================
+     TEKS: ukur & gambar (dengan jarak antar huruf manual)
+     ========================================================= */
+  function toChars(text) {
+    return Array.from(text);
+  }
+
+  function measureSpaced(ctx, text, spacing) {
+    if (!text) return 0;
+    if (!spacing) return ctx.measureText(text).width;
+    let width = 0;
+    for (const ch of toChars(text)) width += ctx.measureText(ch).width + spacing;
+    return width - spacing;
+  }
+
+  function drawSpaced(ctx, text, x, y, spacing, align) {
+    if (!text) return;
+    if (!spacing) {
+      ctx.textAlign = align;
+      ctx.fillText(text, x, y);
+      return;
+    }
+    const total = measureSpaced(ctx, text, spacing);
+    let cursor = x;
+    if (align === 'center') cursor -= total / 2;
+    else if (align === 'right') cursor -= total;
+
+    ctx.textAlign = 'left';
+    for (const ch of toChars(text)) {
+      ctx.fillText(ch, cursor, y);
+      cursor += ctx.measureText(ch).width + spacing;
+    }
+  }
+
+  /* Titik jangkar untuk input X/Y (area nama memakai titik tengah kotak). */
+  function elementAnchor(key) {
+    const element = state.elements[key];
+    if (key === 'name' && element.area.enabled) {
+      return {
+        x: element.area.x + element.area.w / 2,
+        y: element.area.y + element.area.h / 2
+      };
+    }
+    return { x: element.x, y: element.y };
+  }
+
+  /* Titik gambar teks (memperhitungkan perataan di dalam area nama). */
+  function textAnchor(key) {
+    const element = state.elements[key];
+    if (key === 'name' && element.area.enabled) {
+      const area = element.area;
+      let x = area.x + area.w / 2;
+      if (element.align === 'left') x = area.x;
+      else if (element.align === 'right') x = area.x + area.w;
+      return { x, y: area.y + area.h / 2 };
+    }
+    return { x: element.x, y: element.y };
+  }
+
+  function maxTextWidth(key) {
+    const element = state.elements[key];
+    if (key === 'name' && element.area.enabled) {
+      return Math.max(10, element.area.w * 0.94);
+    }
+    return null;
+  }
+
+  /* Ukuran font final, dengan auto-shrink bila melebihi area nama. */
+  function resolveFontSize(ctx, key, text) {
+    const element = state.elements[key];
+    let size = Math.max(4, Number(element.size) || 12);
+    const limit = element.autoShrink ? maxTextWidth(key) : null;
+
+    if (limit && text) {
+      setCanvasFont(ctx, element, size);
+      let guard = 0;
+      while (size > 6 && measureSpaced(ctx, text, element.letterSpacing) > limit && guard < 500) {
+        size -= 1;
+        setCanvasFont(ctx, element, size);
+        guard += 1;
+      }
+    }
+    return size;
+  }
+
+  function drawElementOn(ctx, key, text) {
+    const element = state.elements[key];
+    if (!element.visible || !text) return;
+
+    const size = resolveFontSize(ctx, key, text);
+    setCanvasFont(ctx, element, size);
+    ctx.fillStyle = element.color;
+    ctx.textBaseline = 'middle';
+
+    const point = textAnchor(key);
+    drawSpaced(ctx, text, point.x, point.y, element.letterSpacing, element.align);
+  }
+
+  /* Kotak batas teks dalam koordinat gambar (untuk hit-test & overlay). */
+  function elementBounds(ctx, key, text) {
+    const element = state.elements[key];
+    const size = resolveFontSize(ctx, key, text);
+    setCanvasFont(ctx, element, size);
+
+    const width = measureSpaced(ctx, text, element.letterSpacing);
+    const height = size * 1.25;
+    const point = textAnchor(key);
+
+    let left = point.x;
+    if (element.align === 'center') left = point.x - width / 2;
+    else if (element.align === 'right') left = point.x - width;
+
+    return {
+      left,
+      top: point.y - height / 2,
+      width,
+      height,
+      size
+    };
+  }
+
+  /* =========================================================
+     TANGGAL
+     ========================================================= */
+  function parseDate(value) {
+    if (!value) return null;
+    if (value instanceof Date) return Number.isNaN(value.getTime()) ? null : value;
+
+    const text = String(value).trim();
+    let match = text.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+    if (match) return new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
+
+    match = text.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})$/);
+    if (match) return new Date(Number(match[3]), Number(match[2]) - 1, Number(match[1]));
+
+    const parsed = new Date(text);
+    return Number.isNaN(parsed.getTime()) ? null : parsed;
+  }
+
+  function formatDate(value, place) {
+    const date = parseDate(value);
+    if (!date) return value ? String(value) : '';
+
+    const day = date.getDate();
+    const month = MONTHS_ID[date.getMonth()];
+    const year = date.getFullYear();
+
+    if (state.dateFormat === 'numeric') {
+      return `${pad(day)}/${pad(date.getMonth() + 1)}/${year}`;
+    }
+    if (state.dateFormat === 'city') {
+      return place ? `${place}, ${day} ${month} ${year}` : `${day} ${month} ${year}`;
+    }
+    return `${day} ${month} ${year}`;
+  }
+
+  /* =========================================================
+     NOMOR SERTIFIKAT
+     ========================================================= */
+  function autoNumber(index) {
+    const digits = clamp(parseInt(state.numberDigits, 10) || 3, 1, 10);
+    const start = parseInt(state.numberStart, 10) || 0;
+    const token = String(start + index).padStart(digits, '0');
+
+    let core = state.numberPattern || '{no}';
+    core = core.includes('{no}') ? core.split('{no}').join(token) : core;
+
+    return `${state.numberPrefix || ''}${core}${state.numberSuffix || ''}`.trim();
+  }
+
+  function updateNumberExample() {
+    dom.numberExample.textContent = autoNumber(0) || '—';
+  }
+
+  /* =========================================================
+     DATA SERTIFIKAT SAAT INI
+     ========================================================= */
+  function getCertData(index) {
+    const row = state.rows[index];
+    const name = (row && row.name) ? row.name : 'Nama Penerima';
+    const place = (row && row.location) ? row.location : locationText();
+
+    const number = state.numberMode === 'manual' && row && row.number
+      ? row.number
+      : autoNumber(index);
+
+    const date = state.dateMode === 'csv' && row && row.date
+      ? formatDate(row.date, place)
+      : formatDate(state.date, place);
+
+    return { name, number, date };
+  }
+
+  /* =========================================================
+     RENDER PRATINJAU
+     ========================================================= */
+  let renderScheduled = false;
+
+  function render() {
+    if (renderScheduled || !state.img) return;
+    renderScheduled = true;
+    requestAnimationFrame(async () => {
+      renderScheduled = false;
+      if (!state.img) return;
+      await ensureFonts();
+      drawBase();
+      drawOverlay();
+    });
+  }
+
+  function drawBase() {
+    if (!state.img) return;
+    const canvas = dom.previewCanvas;
+    const ctx = canvas.getContext('2d');
+    const width = state.img.naturalWidth;
+    const height = state.img.naturalHeight;
+
+    ctx.clearRect(0, 0, width, height);
+    ctx.drawImage(state.img, 0, 0, width, height);
+
+    const data = getCertData(state.index);
+    drawElementOn(ctx, 'number', data.number);
+    drawElementOn(ctx, 'date', data.date);
+    drawElementOn(ctx, 'name', data.name);
+  }
+
+  /* Skala: berapa piksel gambar per 1 piksel CSS layar. */
+  function pxPerCss() {
+    const rect = dom.overlayCanvas.getBoundingClientRect();
+    return rect.width ? dom.overlayCanvas.width / rect.width : 1;
+  }
+
+  function drawOverlay() {
+    if (!state.img) return;
+    const canvas = dom.overlayCanvas;
+    const ctx = canvas.getContext('2d');
+    const width = canvas.width;
+    const height = canvas.height;
+    const scale = pxPerCss();
+
+    ctx.clearRect(0, 0, width, height);
+
+    const key = state.active;
+    const element = state.elements[key];
+    const data = getCertData(state.index);
+    const text = data[key];
+
+    /* Kotak batas elemen aktif */
+    if (element.visible && text) {
+      const bounds = elementBounds(ctx, key, text);
+      const padding = 6 * scale;
+      ctx.save();
+      ctx.strokeStyle = 'rgba(79, 70, 229, .65)';
+      ctx.lineWidth = 1 * scale;
+      ctx.setLineDash([4 * scale, 4 * scale]);
+      ctx.strokeRect(
+        bounds.left - padding,
+        bounds.top - padding,
+        bounds.width + padding * 2,
+        bounds.height + padding * 2
+      );
+      ctx.restore();
+    }
+
+    /* Area nama: kotak + handle resize */
+    if (key === 'name' && element.area.enabled) {
+      const area = element.area;
+      ctx.save();
+      ctx.fillStyle = 'rgba(79, 70, 229, .07)';
+      ctx.fillRect(area.x, area.y, area.w, area.h);
+      ctx.strokeStyle = '#4f46e5';
+      ctx.lineWidth = 1.5 * scale;
+      ctx.setLineDash([6 * scale, 4 * scale]);
+      ctx.strokeRect(area.x, area.y, area.w, area.h);
+      ctx.setLineDash([]);
+
+      const handle = 5 * scale;
+      ctx.fillStyle = '#4f46e5';
+      ctx.fillRect(area.x + area.w - handle, area.y + area.h - handle, handle * 2, handle * 2);
+      ctx.restore();
+    }
+
+    /* Garis bantu tengah saat drag */
+    if (state.drag) {
+      ctx.save();
+      ctx.lineWidth = 1 * scale;
+      ctx.setLineDash([8 * scale, 6 * scale]);
+
+      ctx.strokeStyle = state.guides.v ? '#f43f5e' : 'rgba(244, 63, 94, .35)';
+      ctx.beginPath();
+      ctx.moveTo(width / 2, 0);
+      ctx.lineTo(width / 2, height);
+      ctx.stroke();
+
+      ctx.strokeStyle = state.guides.h ? '#f43f5e' : 'rgba(244, 63, 94, .35)';
+      ctx.beginPath();
+      ctx.moveTo(0, height / 2);
+      ctx.lineTo(width, height / 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+
+  /* =========================================================
+     TEMPLATE
+     ========================================================= */
+  function loadTemplate(file) {
+    if (!file) return;
+    const isImage = /^image\/(png|jpeg)$/.test(file.type) || /\.(png|jpe?g)$/i.test(file.name);
+    if (!isImage) {
+      toast('Format template harus PNG atau JPG.', 'error');
+      return;
+    }
+
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+
+    img.onload = () => {
+      if (state.img && state.img.src.startsWith('blob:')) {
+        URL.revokeObjectURL(state.img.src);
+      }
+      state.img = img;
+      state.templateFile = file.name;
+
+      dom.templateName.hidden = false;
+      dom.templateName.textContent = `${file.name} · ${img.naturalWidth} × ${img.naturalHeight} px`;
+
+      setupCanvases();
+      initElementLayout();
+      loadElementForm();
+      updateNav();
+      render();
+    };
+
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      toast('Gagal membaca gambar template.', 'error');
+    };
+
+    img.src = url;
+  }
+
+  function setupCanvases() {
+    const width = state.img.naturalWidth;
+    const height = state.img.naturalHeight;
+    for (const canvas of [dom.previewCanvas, dom.overlayCanvas]) {
+      canvas.width = width;
+      canvas.height = height;
+    }
+    dom.canvasStack.hidden = false;
+    dom.previewEmpty.hidden = true;
+  }
+
+  /* Posisi awal elemen, proporsional terhadap ukuran template. */
+  function initElementLayout() {
+    const width = state.img.naturalWidth;
+    const height = state.img.naturalHeight;
+
+    const name = state.elements.name;
+    name.x = width / 2;
+    name.y = height / 2; // tepat di tengah halaman secara default
+    name.size = clamp(Math.round(height * 0.085), 16, 400);
+    name.area = {
+      enabled: false,
+      x: width * 0.2,
+      y: height * 0.45,
+      w: width * 0.6,
+      h: height * 0.14
+    };
+
+    const number = state.elements.number;
+    number.x = width / 2;
+    number.y = height * 0.12;
+    number.size = clamp(Math.round(height * 0.028), 10, 200);
+
+    const date = state.elements.date;
+    date.x = width / 2;
+    date.y = height * 0.88;
+    date.size = clamp(Math.round(height * 0.03), 10, 200);
+  }
+
+  /* =========================================================
+     DATA PENERIMA & CSV
+     ========================================================= */
+  function parseCSV(text) {
+    const rows = [];
+    let row = [];
+    let field = '';
+    let inQuotes = false;
+
+    for (let i = 0; i < text.length; i += 1) {
+      const char = text[i];
+
+      if (inQuotes) {
+        if (char === '"') {
+          if (text[i + 1] === '"') {
+            field += '"';
+            i += 1;
+          } else {
+            inQuotes = false;
+          }
+        } else {
+          field += char;
+        }
+      } else if (char === '"') {
+        inQuotes = true;
+      } else if (char === ',') {
+        row.push(field);
+        field = '';
+      } else if (char === '\n') {
+        row.push(field);
+        rows.push(row);
+        row = [];
+        field = '';
+      } else if (char !== '\r') {
+        field += char;
+      }
+    }
+
+    if (field.length || row.length) {
+      row.push(field);
+      rows.push(row);
+    }
+
+    return rows.filter((r) => r.some((cell) => cell.trim() !== ''));
+  }
+
+  function readFileText(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result));
+      reader.onerror = () => reject(reader.error);
+      reader.readAsText(file);
+    });
+  }
+
+  async function handleDataFile(file) {
+    if (!file) return;
+    try {
+      const text = await readFileText(file);
+      let rows = [];
+
+      if (/\.txt$/i.test(file.name)) {
+        rows = text.split(/\r?\n/)
+          .map((line) => line.trim())
+          .filter(Boolean)
+          .map((name) => ({ name, date: '', number: '', location: '' }));
+      } else {
+        const table = parseCSV(text);
+        if (table.length && /^(nama|name)$/i.test((table[0][0] || '').trim())) {
+          table.shift();
+        }
+        rows = table
+          .map((r) => ({
+            name: (r[0] || '').trim(),
+            date: (r[1] || '').trim(),
+            number: (r[2] || '').trim(),
+            location: (r[3] || '').trim()
+          }))
+          .filter((r) => r.name);
+      }
+
+      if (!rows.length) {
+        toast('Tidak ada nama yang terbaca dari file.', 'error');
+        return;
+      }
+
+      state.rows = rows;
+      state.index = 0;
+      dom.namesInput.value = rows.map((r) => r.name).join('\n');
+      updateCount();
+      updateNav();
+      render();
+      toast(`${rows.length} nama berhasil dimuat.`, 'success');
+    } catch (error) {
+      console.error(error);
+      toast('Gagal membaca file CSV/TXT.', 'error');
+    }
+  }
+
+  /* Textarea adalah sumber utama nama; tanggal/nomor CSV lama dipertahankan per indeks. */
+  function handleNamesInput() {
+    const lines = dom.namesInput.value
+      .split(/\r?\n/)
+      .map((line) => line.trim())
+      .filter(Boolean);
+
+    const oldRows = state.rows;
+    state.rows = lines.map((name, i) => ({
+      name,
+      date: (oldRows[i] && oldRows[i].date) || '',
+      number: (oldRows[i] && oldRows[i].number) || '',
+      location: (oldRows[i] && oldRows[i].location) || ''
+    }));
+
+    state.index = clamp(state.index, 0, Math.max(0, state.rows.length - 1));
+    updateCount();
+    updateNav();
+    render();
+  }
+
+  function updateCount() {
+    dom.nameCount.textContent = `${state.rows.length} nama terbaca`;
+  }
+
+  function updateNav() {
+    const hasRows = state.rows.length > 0;
+    dom.certIndex.textContent = hasRows ? `${state.index + 1} / ${state.rows.length}` : 'Contoh';
+    dom.btnPrev.disabled = !hasRows || state.rows.length < 2;
+    dom.btnNext.disabled = !hasRows || state.rows.length < 2;
+    dom.previewBadge.textContent = hasRows
+      ? (state.rows[state.index] && state.rows[state.index].name) || 'Pratinjau'
+      : 'Pratinjau contoh';
+  }
+
+  function go(delta) {
+    if (state.rows.length < 2) return;
+    state.index = (state.index + delta + state.rows.length) % state.rows.length;
+    updateNav();
+    render();
+  }
+
+  /* =========================================================
+     PANEL ELEMEN
+     ========================================================= */
+  function setActiveElement(key) {
+    state.active = key;
+    document.querySelectorAll('#elementTabs .tab').forEach((tab) => {
+      tab.classList.toggle('active', tab.dataset.el === key);
+    });
+    loadElementForm();
+    drawOverlay();
+  }
+
+  function loadElementForm() {
+    const key = state.active;
+    const element = state.elements[key];
+    if (!element) return;
+
+    dom.fontSelect.value = element.font;
+    dom.fontSizeRange.value = element.size;
+    dom.fontSize.value = element.size;
+    dom.fontSizeOut.textContent = Math.round(element.size);
+    dom.textColor.value = element.color;
+    dom.boldChk.checked = element.bold;
+    dom.italicChk.checked = element.italic;
+    dom.letterRange.value = element.letterSpacing;
+    dom.letterOut.textContent = `${element.letterSpacing} px`;
+    dom.alignSelect.value = element.align;
+    dom.visibleChk.checked = element.visible;
+    syncUseToggles();
+    dom.autoShrinkChk.checked = element.autoShrink;
+
+    dom.areaBox.hidden = key !== 'name';
+    dom.autoShrinkRow.hidden = key !== 'name';
+    dom.areaEnabled.checked = element.area.enabled;
+    dom.areaW.value = Math.round(element.area.w);
+    dom.areaH.value = Math.round(element.area.h);
+    dom.areaW.disabled = !element.area.enabled;
+    dom.areaH.disabled = !element.area.enabled;
+    dom.areaSizeRow.style.opacity = element.area.enabled ? '1' : '.5';
+
+    syncPositionInputs();
+  }
+
+  function syncPositionInputs() {
+    const point = elementAnchor(state.active);
+    dom.posX.value = Math.round(point.x);
+    dom.posY.value = Math.round(point.y);
+  }
+
+  function setPositionFromInputs() {
+    if (!state.img) return;
+    const element = state.elements[state.active];
+    const x = parseFloat(dom.posX.value);
+    const y = parseFloat(dom.posY.value);
+    if (!Number.isFinite(x) || !Number.isFinite(y)) return;
+
+    const width = state.img.naturalWidth;
+    const height = state.img.naturalHeight;
+
+    if (state.active === 'name' && element.area.enabled) {
+      element.area.x = clamp(x - element.area.w / 2, 0, Math.max(0, width - element.area.w));
+      element.area.y = clamp(y - element.area.h / 2, 0, Math.max(0, height - element.area.h));
+    } else {
+      element.x = clamp(x, 0, width);
+      element.y = clamp(y, 0, height);
+    }
+    render();
+  }
+
+  /* axis: 'h' = horizontal, 'v' = vertikal, 'all' = keduanya */
+  function centerActive(axis) {
+    if (!state.img) return;
+    const element = state.elements[state.active];
+    const width = state.img.naturalWidth;
+    const height = state.img.naturalHeight;
+
+    if (state.active === 'name' && element.area.enabled) {
+      if (axis !== 'v') element.area.x = (width - element.area.w) / 2;
+      if (axis !== 'h') element.area.y = (height - element.area.h) / 2;
+    } else {
+      if (axis !== 'v') element.x = width / 2;
+      if (axis !== 'h') element.y = height / 2;
+    }
+    syncPositionInputs();
+    render();
+  }
+
+  function setFontSize(value) {
+    const element = state.elements[state.active];
+    const size = clamp(parseInt(value, 10) || 8, 8, 400);
+    element.size = size;
+    dom.fontSizeRange.value = size;
+    dom.fontSize.value = size;
+    dom.fontSizeOut.textContent = size;
+    render();
+  }
+
+  /* =========================================================
+     INTERAKSI CANVAS (drag, resize, snap)
+     ========================================================= */
+  function toImagePoint(event) {
+    const rect = dom.overlayCanvas.getBoundingClientRect();
+    return {
+      x: (event.clientX - rect.left) * (dom.overlayCanvas.width / rect.width),
+      y: (event.clientY - rect.top) * (dom.overlayCanvas.height / rect.height)
+    };
+  }
+
+  function hitText(point) {
+    if (!state.img) return null;
+    const ctx = dom.overlayCanvas.getContext('2d');
+    const data = getCertData(state.index);
+    const padding = 8 * pxPerCss();
+
+    // Urutan dari elemen paling atas.
+    for (const key of ['name', 'date', 'number']) {
+      const element = state.elements[key];
+      const text = data[key];
+      if (!element.visible || !text) continue;
+
+      const bounds = elementBounds(ctx, key, text);
+      if (
+        point.x >= bounds.left - padding &&
+        point.x <= bounds.left + bounds.width + padding &&
+        point.y >= bounds.top - padding &&
+        point.y <= bounds.top + bounds.height + padding
+      ) {
+        return key;
+      }
+    }
+    return null;
+  }
+
+  function onPointerDown(event) {
+    if (!state.img) return;
+    const point = toImagePoint(event);
+    const scale = pxPerCss();
+    const nameElement = state.elements.name;
+
+    /* Prioritas 1: area nama (handle resize lalu badan kotak) */
+    if (nameElement.area.enabled) {
+      const area = nameElement.area;
+      const handleZone = 10 * scale;
+      if (
+        Math.abs(point.x - (area.x + area.w)) <= handleZone &&
+        Math.abs(point.y - (area.y + area.h)) <= handleZone
+      ) {
+        setActiveElement('name');
+        startDrag(event, 'resize-area', 'name', point, { w: area.w, h: area.h });
+        return;
+      }
+      if (
+        point.x >= area.x && point.x <= area.x + area.w &&
+        point.y >= area.y && point.y <= area.y + area.h
+      ) {
+        setActiveElement('name');
+        startDrag(event, 'move-area', 'name', point, { x: area.x, y: area.y });
+        return;
+      }
+    }
+
+    /* Prioritas 2: teks elemen */
+    const key = hitText(point);
+    if (key) {
+      setActiveElement(key);
+      const element = state.elements[key];
+      if (key === 'name' && element.area.enabled) {
+        startDrag(event, 'move-area', 'name', point, { x: element.area.x, y: element.area.y });
+      } else {
+        startDrag(event, 'move-text', key, point, { x: element.x, y: element.y });
+      }
+    }
+  }
+
+  function startDrag(event, type, key, point, origin) {
+    state.drag = {
+      type,
+      key,
+      startX: point.x,
+      startY: point.y,
+      origin
+    };
+    state.guides = { v: false, h: false };
+    dom.overlayCanvas.setPointerCapture(event.pointerId);
+    dom.overlayCanvas.classList.add('dragging');
+    drawOverlay();
+  }
+
+  function onPointerMove(event) {
+    if (!state.img) return;
+    const point = toImagePoint(event);
+
+    if (!state.drag) {
+      updateCursor(point);
+      return;
+    }
+
+    const drag = state.drag;
+    const element = state.elements[drag.key];
+    const width = state.img.naturalWidth;
+    const height = state.img.naturalHeight;
+    const tolerance = 10 * pxPerCss(); // toleransi 10 px layar, dikonversi ke koordinat gambar
+    const dx = point.x - drag.startX;
+    const dy = point.y - drag.startY;
+
+    state.guides = { v: false, h: false };
+
+    if (drag.type === 'move-area') {
+      let nextX = drag.origin.x + dx;
+      let nextY = drag.origin.y + dy;
+      nextX = clamp(nextX, 0, Math.max(0, width - element.area.w));
+      nextY = clamp(nextY, 0, Math.max(0, height - element.area.h));
+
+      const centerX = nextX + element.area.w / 2;
+      const centerY = nextY + element.area.h / 2;
+
+      if (Math.abs(centerX - width / 2) <= tolerance) {
+        nextX = width / 2 - element.area.w / 2;
+        state.guides.v = true;
+      }
+      if (Math.abs(centerY - height / 2) <= tolerance) {
+        nextY = height / 2 - element.area.h / 2;
+        state.guides.h = true;
+      }
+
+      element.area.x = clamp(nextX, 0, Math.max(0, width - element.area.w));
+      element.area.y = clamp(nextY, 0, Math.max(0, height - element.area.h));
+    } else if (drag.type === 'resize-area') {
+      element.area.w = clamp(drag.origin.w + dx, 30, Math.max(30, width - element.area.x));
+      element.area.h = clamp(drag.origin.h + dy, 20, Math.max(20, height - element.area.y));
+    } else if (drag.type === 'move-text') {
+      element.x = drag.origin.x + dx;
+      element.y = drag.origin.y + dy;
+
+      // Snap berdasarkan pusat kotak batas teks (bukan jangkar), agar terasa pas.
+      const ctx = dom.overlayCanvas.getContext('2d');
+      const text = getCertData(state.index)[drag.key];
+      if (text) {
+        const bounds = elementBounds(ctx, drag.key, text);
+        const centerX = bounds.left + bounds.width / 2;
+        const centerY = bounds.top + bounds.height / 2;
+
+        if (Math.abs(centerX - width / 2) <= tolerance) {
+          element.x += width / 2 - centerX;
+          state.guides.v = true;
+        }
+        if (Math.abs(centerY - height / 2) <= tolerance) {
+          element.y += height / 2 - centerY;
+          state.guides.h = true;
+        }
+      }
+      element.x = clamp(element.x, 0, width);
+      element.y = clamp(element.y, 0, height);
+    }
+
+    syncPositionInputs();
+    drawBase();
+    drawOverlay();
+  }
+
+  function endDrag(event) {
+    if (!state.drag) return;
+    state.drag = null;
+    state.guides = { v: false, h: false };
+    if (event && dom.overlayCanvas.hasPointerCapture(event.pointerId)) {
+      dom.overlayCanvas.releasePointerCapture(event.pointerId);
+    }
+    dom.overlayCanvas.classList.remove('dragging');
+    drawOverlay();
+  }
+
+  function updateCursor(point) {
+    if (!state.img) return;
+    const scale = pxPerCss();
+    const nameElement = state.elements.name;
+    let cursor = 'default';
+
+    if (nameElement.area.enabled) {
+      const area = nameElement.area;
+      const handleZone = 10 * scale;
+      if (
+        Math.abs(point.x - (area.x + area.w)) <= handleZone &&
+        Math.abs(point.y - (area.y + area.h)) <= handleZone
+      ) {
+        cursor = 'nwse-resize';
+      } else if (
+        point.x >= area.x && point.x <= area.x + area.w &&
+        point.y >= area.y && point.y <= area.y + area.h
+      ) {
+        cursor = 'move';
+      }
+    }
+
+    if (cursor === 'default' && hitText(point)) cursor = 'move';
+    dom.overlayCanvas.style.cursor = cursor;
+  }
+
+  /* =========================================================
+     EKSPOR
+     ========================================================= */
+  function validateForExport() {
+    if (!state.img) {
+      toast('Unggah template sertifikat terlebih dahulu.', 'error');
+      return false;
+    }
+    if (!state.rows.length) {
+      toast('Masukkan minimal satu nama penerima.', 'error');
+      return false;
+    }
+    if (state.elements.date.visible && state.dateFormat === 'city' && !locationText()
+        && !state.rows.every((r) => r.location)) {
+      toast('Format tanggal memakai lokasi, tetapi lokasi belum dipilih.', 'error');
+      return false;
+    }
+    return true;
+  }
+
+  async function renderExportCanvas(index) {
+    await ensureFonts();
+    const img = state.img;
+    const canvas = document.createElement('canvas');
+    canvas.width = img.naturalWidth;
+    canvas.height = img.naturalHeight;
+
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(img, 0, 0);
+
+    const data = getCertData(index);
+    drawElementOn(ctx, 'number', data.number);
+    drawElementOn(ctx, 'date', data.date);
+    drawElementOn(ctx, 'name', data.name);
+
+    return canvas;
+  }
+
+  function canvasToBlob(canvas, type) {
+    return new Promise((resolve, reject) => {
+      canvas.toBlob((blob) => {
+        if (blob) resolve(blob);
+        else reject(new Error('Gagal membuat file gambar.'));
+      }, type);
+    });
+  }
+
+  function buildPdf(canvas) {
+    const JsPDF = window.jspdf && window.jspdf.jsPDF;
+    if (!JsPDF) throw new Error('Library PDF belum termuat. Periksa koneksi internet.');
+
+    const width = canvas.width;
+    const height = canvas.height;
+    const pdf = new JsPDF({
+      orientation: width >= height ? 'landscape' : 'portrait',
+      unit: 'px',
+      format: [width, height],
+      hotfixes: ['px_scaling']
+    });
+    pdf.addImage(canvas.toDataURL('image/png'), 'PNG', 0, 0, width, height);
+    return pdf;
+  }
+
+  async function downloadOne() {
+    if (!validateForExport()) return;
+    dom.btnDownloadOne.disabled = true;
+    try {
+      const canvas = await renderExportCanvas(state.index);
+      const base = `Sertifikat_${safeName(getCertData(state.index).name)}`;
+
+      if (state.exportFormat === 'pdf') {
+        buildPdf(canvas).save(`${base}.pdf`);
+      } else {
+        downloadBlob(await canvasToBlob(canvas, 'image/png'), `${base}.png`);
+      }
+      toast('Sertifikat berhasil diunduh.', 'success');
+    } catch (error) {
+      console.error(error);
+      toast(error.message || 'Gagal mengunduh sertifikat.', 'error');
+    } finally {
+      dom.btnDownloadOne.disabled = false;
+    }
+  }
+
+  async function downloadAll() {
+    if (!validateForExport()) return;
+    if (typeof JSZip === 'undefined') {
+      toast('Library ZIP belum termuat. Periksa koneksi internet.', 'error');
+      return;
+    }
+
+    const total = state.rows.length;
+    dom.btnDownloadAll.disabled = true;
+    dom.btnDownloadOne.disabled = true;
+    showProgress(true);
+    setProgress(0, `Menyiapkan 0/${total}...`);
+
+    try {
+      const zip = new JSZip();
+      const usedNames = new Map();
+
+      for (let i = 0; i < total; i += 1) {
+        const data = getCertData(i);
+        const canvas = await renderExportCanvas(i);
+
+        let base = `Sertifikat_${safeName(data.name)}`;
+        const seen = (usedNames.get(base) || 0) + 1;
+        usedNames.set(base, seen);
+        if (seen > 1) base += `_${seen}`;
+
+        if (state.exportFormat === 'pdf') {
+          zip.file(`${base}.pdf`, buildPdf(canvas).output('blob'));
+        } else {
+          zip.file(`${base}.png`, await canvasToBlob(canvas, 'image/png'));
+        }
+
+        setProgress(((i + 1) / total) * 80, `Membuat sertifikat ${i + 1}/${total}...`);
+        await nextFrame(); // beri kesempatan UI diperbarui
+      }
+
+      setProgress(82, 'Mengemas file ZIP...');
+      const blob = await zip.generateAsync({ type: 'blob' }, (meta) => {
+        setProgress(82 + (meta.percent / 100) * 18, 'Mengemas file ZIP...');
+      });
+
+      downloadBlob(blob, `Sertifikat_${total}_file.zip`);
+      setProgress(100, 'Selesai!');
+      toast(`${total} sertifikat berhasil diunduh.`, 'success');
+      setTimeout(() => showProgress(false), 1800);
+    } catch (error) {
+      console.error(error);
+      toast(error.message || 'Gagal mengekspor semua sertifikat.', 'error');
+      showProgress(false);
+    } finally {
+      dom.btnDownloadAll.disabled = false;
+      dom.btnDownloadOne.disabled = false;
+    }
+  }
+
+  function showProgress(visible) {
+    dom.progressWrap.hidden = !visible;
+  }
+
+  function setProgress(percent, text) {
+    const value = clamp(percent, 0, 100);
+    dom.progressBar.style.width = `${value.toFixed(1)}%`;
+    dom.progressBar.parentElement.setAttribute('aria-valuenow', String(Math.round(value)));
+    dom.progressText.textContent = text || `${Math.round(value)}%`;
+  }
+
+  /* =========================================================
+     TOAST & TEMA
+     ========================================================= */
+  let toastTimer = null;
+
+  function toast(message, type = 'info') {
+    dom.toast.textContent = message;
+    dom.toast.className = `toast show ${type}`;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      dom.toast.className = 'toast';
+    }, 3400);
+  }
+
+  function applyTheme(theme) {
+    document.documentElement.dataset.theme = theme;
+    dom.themeToggle.textContent = theme === 'dark' ? '☀️ Terang' : '🌙 Gelap';
+    dom.themeToggle.setAttribute('aria-pressed', String(theme === 'dark'));
+    try {
+      localStorage.setItem('certgen-theme', theme);
+    } catch (error) {
+      /* localStorage bisa diblokir, abaikan. */
+    }
+  }
+
+  /* =========================================================
+     EVENT BINDING
+     ========================================================= */
+  function populateFontSelect() {
+    const groups = [
+      { label: 'Font sistem', names: ['Times New Roman', 'Arial', 'Georgia', 'Verdana', 'Courier New'] },
+      { label: 'Google Fonts', names: ['Great Vibes', 'Playfair Display', 'Montserrat', 'Dancing Script', 'Cinzel'] }
+    ];
+
+    for (const group of groups) {
+      const optgroup = document.createElement('optgroup');
+      optgroup.label = group.label;
+      for (const name of group.names) {
+        const option = document.createElement('option');
+        option.value = name;
+        option.textContent = name;
+        optgroup.appendChild(option);
+      }
+      dom.fontSelect.appendChild(optgroup);
+    }
+  }
+
+  function bindEvents() {
+    /* Tema */
+    dom.themeToggle.addEventListener('click', () => {
+      applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+    });
+
+    /* Template */
+    dom.templateInput.addEventListener('change', (event) => {
+      loadTemplate(event.target.files[0]);
+      event.target.value = '';
+    });
+    dom.templateDrop.addEventListener('dragover', (event) => {
+      event.preventDefault();
+      dom.templateDrop.classList.add('over');
+    });
+    dom.templateDrop.addEventListener('dragleave', () => dom.templateDrop.classList.remove('over'));
+    dom.templateDrop.addEventListener('drop', (event) => {
+      event.preventDefault();
+      dom.templateDrop.classList.remove('over');
+      if (event.dataTransfer.files && event.dataTransfer.files[0]) {
+        loadTemplate(event.dataTransfer.files[0]);
+      }
+    });
+
+    /* Nama & CSV */
+    dom.namesInput.addEventListener('input', handleNamesInput);
+    dom.csvInput.addEventListener('change', (event) => {
+      handleDataFile(event.target.files[0]);
+      event.target.value = '';
+    });
+
+    /* Nomor */
+    document.querySelectorAll('input[name="numberMode"]').forEach((radio) => {
+      radio.addEventListener('change', () => {
+        state.numberMode = radio.value;
+        dom.numberAutoBox.hidden = state.numberMode !== 'auto';
+        dom.numberManualBox.hidden = state.numberMode !== 'manual';
+        render();
+      });
+    });
+    dom.numberPattern.addEventListener('input', () => {
+      state.numberPattern = dom.numberPattern.value;
+      updateNumberExample();
+      render();
+    });
+    dom.numberStart.addEventListener('input', () => {
+      state.numberStart = parseInt(dom.numberStart.value, 10) || 0;
+      updateNumberExample();
+      render();
+    });
+    dom.numberDigits.addEventListener('input', () => {
+      state.numberDigits = parseInt(dom.numberDigits.value, 10) || 3;
+      updateNumberExample();
+      render();
+    });
+    dom.numberPrefix.addEventListener('input', () => {
+      state.numberPrefix = dom.numberPrefix.value;
+      updateNumberExample();
+      render();
+    });
+    dom.numberSuffix.addEventListener('input', () => {
+      state.numberSuffix = dom.numberSuffix.value;
+      updateNumberExample();
+      render();
+    });
+
+    /* Tanggal */
+    dom.dateInput.addEventListener('change', () => {
+      state.date = dom.dateInput.value;
+      render();
+    });
+    dom.dateFormat.addEventListener('change', () => {
+      state.dateFormat = dom.dateFormat.value;
+      render();
+    });
+    document.querySelectorAll('input[name="dateMode"]').forEach((radio) => {
+      radio.addEventListener('change', () => {
+        state.dateMode = radio.value;
+        render();
+      });
+    });
+
+    /* Tab elemen */
+    dom.elementTabs.querySelectorAll('.tab').forEach((tab) => {
+      tab.addEventListener('click', () => setActiveElement(tab.dataset.el));
+    });
+
+    /* Font & gaya */
+    dom.fontSelect.addEventListener('change', () => {
+      state.elements[state.active].font = dom.fontSelect.value;
+      render();
+    });
+    dom.fontSizeRange.addEventListener('input', () => setFontSize(dom.fontSizeRange.value));
+    dom.fontSize.addEventListener('input', () => setFontSize(dom.fontSize.value));
+    dom.textColor.addEventListener('input', () => {
+      state.elements[state.active].color = dom.textColor.value;
+      render();
+    });
+    dom.boldChk.addEventListener('change', () => {
+      state.elements[state.active].bold = dom.boldChk.checked;
+      render();
+    });
+    dom.italicChk.addEventListener('change', () => {
+      state.elements[state.active].italic = dom.italicChk.checked;
+      render();
+    });
+    dom.letterRange.addEventListener('input', () => {
+      const element = state.elements[state.active];
+      element.letterSpacing = parseInt(dom.letterRange.value, 10) || 0;
+      dom.letterOut.textContent = `${element.letterSpacing} px`;
+      render();
+    });
+    dom.alignSelect.addEventListener('change', () => {
+      state.elements[state.active].align = dom.alignSelect.value;
+      render();
+    });
+    dom.visibleChk.addEventListener('change', () => {
+      state.elements[state.active].visible = dom.visibleChk.checked;
+      syncUseToggles();
+      render();
+    });
+    dom.autoShrinkChk.addEventListener('change', () => {
+      state.elements[state.active].autoShrink = dom.autoShrinkChk.checked;
+      render();
+    });
+
+    /* Posisi presisi */
+    dom.posX.addEventListener('change', setPositionFromInputs);
+    dom.posY.addEventListener('change', setPositionFromInputs);
+    dom.btnCenterH.addEventListener('click', () => centerActive('h'));
+    dom.btnCenterV.addEventListener('click', () => centerActive('v'));
+    dom.btnCenterAll.addEventListener('click', () => centerActive('all'));
+
+    /* Area nama */
+    dom.areaEnabled.addEventListener('change', () => {
+      const element = state.elements.name;
+      element.area.enabled = dom.areaEnabled.checked;
+      dom.areaW.disabled = !element.area.enabled;
+      dom.areaH.disabled = !element.area.enabled;
+      dom.areaSizeRow.style.opacity = element.area.enabled ? '1' : '.5';
+      syncPositionInputs();
+      render();
+    });
+    dom.areaW.addEventListener('change', () => {
+      if (!state.img) return;
+      const element = state.elements.name;
+      element.area.w = clamp(parseFloat(dom.areaW.value) || 100, 30, state.img.naturalWidth);
+      element.area.x = clamp(element.area.x, 0, Math.max(0, state.img.naturalWidth - element.area.w));
+      syncPositionInputs();
+      render();
+    });
+    dom.areaH.addEventListener('change', () => {
+      if (!state.img) return;
+      const element = state.elements.name;
+      element.area.h = clamp(parseFloat(dom.areaH.value) || 50, 20, state.img.naturalHeight);
+      element.area.y = clamp(element.area.y, 0, Math.max(0, state.img.naturalHeight - element.area.h));
+      syncPositionInputs();
+      render();
+    });
+
+    /* Navigasi pratinjau */
+    dom.btnPrev.addEventListener('click', () => go(-1));
+    dom.btnNext.addEventListener('click', () => go(1));
+
+    /* Ekspor */
+    dom.exportFormat.addEventListener('change', () => {
+      state.exportFormat = dom.exportFormat.value;
+    });
+    dom.btnDownloadOne.addEventListener('click', downloadOne);
+    dom.btnDownloadAll.addEventListener('click', downloadAll);
+
+    /* Canvas drag */
+    dom.overlayCanvas.addEventListener('pointerdown', onPointerDown);
+    dom.overlayCanvas.addEventListener('pointermove', onPointerMove);
+    dom.overlayCanvas.addEventListener('pointerup', endDrag);
+    dom.overlayCanvas.addEventListener('pointercancel', endDrag);
+    dom.overlayCanvas.addEventListener('pointerleave', () => {
+      if (!state.drag) dom.overlayCanvas.style.cursor = 'default';
+    });
+    window.addEventListener('resize', () => {
+      if (state.img) drawOverlay();
+    });
+  }
+
+
+  /* =========================================================
+     LOKASI (kabupaten/kota) & TOGGLE NOMOR/TANGGAL
+     ========================================================= */
+  function locLabel(value, prefix) {
+    if (!value) return '';
+    const type = value.charAt(0);
+    const name = value.slice(2);
+    if (!prefix || /^Jakarta/.test(name)) return name;
+    return (type === 'k' ? 'Kabupaten ' : 'Kota ') + name;
+  }
+
+  function locationText() {
+    const L = state.location;
+    if (L.manual) return L.manualText.trim();
+    return locLabel(L.value, L.prefix);
+  }
+
+  function fillCityOptions() {
+    const sel = $('locCity');
+    const L = state.location;
+    const q = $('locSearch').value.trim().toLowerCase();
+    const searchAll = !L.prov;
+    sel.innerHTML = '';
+    const first = document.createElement('option');
+    first.value = '';
+    first.textContent = (!L.prov && !q) ? '— Pilih provinsi atau ketik pencarian —' : '— Pilih kabupaten/kota —';
+    sel.appendChild(first);
+
+    if (L.prov || q) {
+      for (const [prov, kab, kota] of LOCATION_DATA) {
+        if (L.prov && prov !== L.prov) continue;
+        const items = [];
+        kab.split(',').filter(Boolean).forEach((n) => items.push('k:' + n));
+        kota.split(',').filter(Boolean).forEach((n) => items.push('c:' + n));
+        for (const value of items) {
+          const label = locLabel(value, true);
+          if (q && !label.toLowerCase().includes(q)) continue;
+          const opt = document.createElement('option');
+          opt.value = value;
+          opt.textContent = searchAll ? `${label} (${prov})` : label;
+          sel.appendChild(opt);
+        }
+      }
+    }
+    const stillThere = Array.from(sel.options).some((o) => o.value === L.value);
+    sel.value = stillThere ? L.value : '';
+    L.value = sel.value;
+  }
+
+  function updateLocUI() {
+    const L = state.location;
+    $('locBox').hidden = state.dateFormat !== 'city';
+    $('locManualWrap').hidden = !L.manual;
+    $('locCityWrap').hidden = L.manual;
+    $('locSearch').closest('label').hidden = L.manual;
+    $('locProv').closest('label').hidden = L.manual;
+    $('locPrefixWrap').hidden = L.manual;
+    const text = formatDate(state.date, locationText());
+    $('locPreview').textContent = text || '—';
+  }
+
+  function syncUseToggles() {
+    const n = state.elements.number.visible;
+    const d = state.elements.date.visible;
+    $('useNumber').checked = n;
+    $('useDate').checked = d;
+    $('numberBody').hidden = !n;
+    $('dateBody').hidden = !d;
+  }
+
+  function bindExtra() {
+    const provSel = $('locProv');
+    provSel.innerHTML = '<option value="">— Semua provinsi —</option>' +
+      LOCATION_DATA.map(([p]) => `<option value="${p}">${p}</option>`).join('');
+    fillCityOptions();
+
+    provSel.addEventListener('change', () => {
+      state.location.prov = provSel.value;
+      fillCityOptions(); updateLocUI(); render();
+    });
+    $('locSearch').addEventListener('input', () => { fillCityOptions(); updateLocUI(); render(); });
+    $('locCity').addEventListener('change', () => {
+      state.location.value = $('locCity').value;
+      updateLocUI(); render();
+    });
+    $('locPrefix').addEventListener('change', () => {
+      state.location.prefix = $('locPrefix').value === '1';
+      updateLocUI(); render();
+    });
+    $('locManual').addEventListener('change', () => {
+      state.location.manual = $('locManual').checked;
+      updateLocUI(); render();
+    });
+    $('locManualText').addEventListener('input', () => {
+      state.location.manualText = $('locManualText').value;
+      updateLocUI(); render();
+    });
+    dom.dateFormat.addEventListener('change', updateLocUI);
+    dom.dateInput.addEventListener('change', updateLocUI);
+
+    $('useNumber').addEventListener('change', () => {
+      state.elements.number.visible = $('useNumber').checked;
+      if (state.active === 'number') dom.visibleChk.checked = state.elements.number.visible;
+      syncUseToggles(); render();
+    });
+    $('useDate').addEventListener('change', () => {
+      state.elements.date.visible = $('useDate').checked;
+      if (state.active === 'date') dom.visibleChk.checked = state.elements.date.visible;
+      syncUseToggles(); render();
+    });
+    syncUseToggles();
+    updateLocUI();
+  }
+
+  /* =========================================================
+     INISIALISASI
+     ========================================================= */
+  function init() {
+    populateFontSelect();
+
+    let savedTheme = null;
+    try {
+      savedTheme = localStorage.getItem('certgen-theme');
+    } catch (error) {
+      /* abaikan */
+    }
+    const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    applyTheme(savedTheme || (prefersDark ? 'dark' : 'light'));
+
+    dom.dateInput.value = state.date;
+
+    bindEvents();
+    bindExtra();
+    loadElementForm();
+    updateCount();
+    updateNav();
+    updateNumberExample();
+    setProgress(0, '0%');
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>
